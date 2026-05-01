@@ -1,4 +1,4 @@
-import { add } from '@dojo/framework/core/has';
+import { add } from '@dojo-ng/framework/core/has';
 import { isMainThread, parentPort, workerData } from 'worker_threads';
 import * as tsnode from 'ts-node';
 
@@ -24,7 +24,7 @@ async function runBlock() {
 			const promise = blockModule.default(...args);
 			const result = await promise;
 			parentPort && parentPort.postMessage({ result: result, error: null });
-		} catch (e) {
+		} catch (e: any) {
 			parentPort && parentPort.postMessage({ result: null, error: e.message });
 		}
 	}

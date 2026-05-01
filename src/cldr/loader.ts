@@ -1,4 +1,4 @@
-import * as Cldr from 'cldrjs';
+import Cldr from 'cldrjs';
 import * as webpack from 'webpack';
 import { getOptions } from 'loader-utils';
 const likelySubtags = require('cldr-core/supplemental/likelySubtags.json');
@@ -190,8 +190,8 @@ ${loadSupplementalCldrTemplate()}
 ${syncLocaleCldrData}
 Globalize.load(cldrData)`;
 
-	return `var has = require('@dojo/framework/core/has').default;
-var i18n = require('@dojo/framework/i18n/i18n');
+	return `var has = require('@dojo-ng/framework/core/has').default;
+var i18n = require('@dojo-ng/framework/i18n/i18n');
 ${sync ? syncLoaders : ''}
 i18n.setCldrLoaders({ ${localeLoaders}, fallback: ${fallbackLikelySubtagsCldrData}, supplemental: ${createSupplementalCldrTemplate()} });
 i18n.setSupportedLocales(${JSON.stringify(locales)});

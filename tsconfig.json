@@ -1,8 +1,10 @@
 {
-	"extends": "./node_modules/@dojo/scripts/tsconfig/commonjs.json",
 	"compilerOptions": {
-		"skipLibCheck": true,
-		"target": "es2015",
+		"declaration": true,
+		"downlevelIteration": true,
+		"experimentalDecorators": true,
+		"ignoreDeprecations": "6.0",
+		"inlineSources": true,
 		"lib": [
 			"dom",
 			"es5",
@@ -13,7 +15,21 @@
 			"es2015.iterable",
 			"es2015.symbol",
 			"es2015.symbol.wellknown"
-		]
+		],
+		"esModuleInterop": true,
+		"module": "commonjs",
+		"moduleResolution": "node10",
+		"noUnusedLocals": true,
+		"outDir": "dist/cjs",
+		"paths": {
+			"@dojo-ng/framework/*": ["./node_modules/@dojo-ng/framework/dist/umd/*"]
+		},
+		"removeComments": false,
+		"skipLibCheck": true,
+		"sourceMap": true,
+		"strict": true,
+		"target": "es2015",
+		"types": ["intern", "node"]
 	},
 	"include": [
 		"./src/**/*.ts",
@@ -23,4 +39,3 @@
 		"./src/webpack-bundle-analyzer/client/**/*.ts"
 	]
 }
-

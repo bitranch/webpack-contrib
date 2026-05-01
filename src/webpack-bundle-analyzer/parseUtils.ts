@@ -1,5 +1,5 @@
 import * as fs from 'fs';
-import * as _ from 'lodash';
+import _ from 'lodash';
 import * as acorn from 'acorn';
 const walk = require('acorn-walk/dist/walk');
 

@@ -13,7 +13,7 @@ import { RawSourceMap, MappedPosition, MappingItem, SourceMapConsumer, SourceMap
  */
 export default <loader.Loader>function(source: string | Buffer, sourceMap?: any) {
 	const callback = this.async()!;
-	const options = ({ ...getOptions(this) } || {}) as any;
+	const options = ({ ...getOptions(this) }) as any;
 
 	const _sourceMap = <RawSourceMap>sourceMap;
 	const instrumenterOptions = {
@@ -59,7 +59,7 @@ export default <loader.Loader>function(source: string | Buffer, sourceMap?: any)
 					}
 
 					callback(null, instrumentedSource, <any>updatedSourceMap);
-				} catch (err) {
+				} catch (err: any) {
 					callback(err);
 				}
 			}
