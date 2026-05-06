@@ -97,7 +97,7 @@ describe('css-module-dts-loader', () => {
 		mockUtils.getOptions.returns({});
 		mockFs.statSync.resetHistory();
 
-		return new Promise((resolve, reject) => {
+		return new Promise<void>((resolve, reject) => {
 			loaderUnderTest.call(defaultScope, tsContentWithCss);
 			loaderUnderTest.call(
 				{
@@ -122,7 +122,7 @@ describe('css-module-dts-loader', () => {
 		mockFs.statSync.resetHistory();
 		mockFs.statSync.onSecondCall().returns({ mtime: new Date() });
 
-		return new Promise((resolve, reject) => {
+		return new Promise<void>((resolve, reject) => {
 			loaderUnderTest.call(defaultScope, tsContentWithCss);
 			loaderUnderTest.call(
 				{
@@ -147,7 +147,7 @@ describe('css-module-dts-loader', () => {
 	it('should find css import declarations in ts files and generate dts', () => {
 		mockUtils.getOptions.returns({});
 		const resolvePath = path.resolve;
-		return new Promise((resolve, reject) => {
+		return new Promise<void>((resolve, reject) => {
 			loaderUnderTest.call(
 				{
 					async() {
@@ -171,7 +171,7 @@ describe('css-module-dts-loader', () => {
 	it('should find multiple css import declarations in ts files and generate dts files for relative paths', () => {
 		mockUtils.getOptions.returns({});
 		const resolvePath = path.resolve;
-		return new Promise((resolve, reject) => {
+		return new Promise<void>((resolve, reject) => {
 			loaderUnderTest.call(
 				{
 					async() {
@@ -197,7 +197,7 @@ describe('css-module-dts-loader', () => {
 			instanceName: 'src'
 		});
 
-		return new Promise((resolve, reject) => {
+		return new Promise<void>((resolve, reject) => {
 			loaderUnderTest.call(
 				{
 					async() {
@@ -221,7 +221,7 @@ describe('css-module-dts-loader', () => {
 			instanceName: 'src'
 		});
 
-		return new Promise((resolve, reject) => {
+		return new Promise<void>((resolve, reject) => {
 			loaderUnderTest.call(
 				{
 					async() {
@@ -244,7 +244,7 @@ describe('css-module-dts-loader', () => {
 			instanceName: 'src'
 		});
 
-		return new Promise((resolve, reject) => {
+		return new Promise<void>((resolve, reject) => {
 			mockFs.statSync.resetHistory();
 			loaderUnderTest.call(
 				{

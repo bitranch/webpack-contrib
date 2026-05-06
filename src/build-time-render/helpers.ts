@@ -1,8 +1,8 @@
-import * as express from 'express';
-import * as getPort from 'get-port';
+import express from 'express';
+import getPort from 'get-port';
 import * as http from 'http';
 import * as url from 'url';
-import * as history from 'connect-history-api-fallback';
+import history from 'connect-history-api-fallback';
 
 export interface ServeDetails {
 	server: http.Server;

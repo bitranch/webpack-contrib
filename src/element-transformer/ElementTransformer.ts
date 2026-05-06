@@ -22,6 +22,7 @@ export default function elementTransformer<T extends ts.Node>(
 	{ customElementFiles, elementPrefix }: ElementTransformerOptions
 ): ts.TransformerFactory<T> {
 	const checker = program.getTypeChecker();
+	const f = ts.factory;
 
 	const customElementFilesIncludingDefaults = customElementFiles.map(
 		(file): CustomElementFile => {
@@ -63,33 +64,34 @@ export default function elementTransformer<T extends ts.Node>(
 		properties: string[],
 		events: string[]
 	) {
-		const propertyAccess = ts.createPropertyAccess(
-			typeof identifier === 'string' ? ts.createIdentifier(identifier) : identifier,
+		const propertyAccess = f.createPropertyAccessExpression(
+			typeof identifier === 'string' ? f.createIdentifier(identifier) : identifier,
 			'__customElementDescriptor'
 		);
 		const tagName = `${preparedElementPrefix}-${tag}`;
 
-		const customElementDeclaration = ts.createObjectLiteral([
-			ts.createPropertyAssignment('tagName', ts.createLiteral(tagName)),
-			ts.createPropertyAssignment(
+		const customElementDeclaration = f.createObjectLiteralExpression([
+			f.createPropertyAssignment('tagName', f.createStringLiteral(tagName)),
+			f.createPropertyAssignment(
 				'attributes',
-				ts.createArrayLiteral(attributes.map((item) => ts.createLiteral(item)))
+				f.createArrayLiteralExpression(attributes.map((item) => f.createStringLiteral(item)))
 			),
-			ts.createPropertyAssignment(
+			f.createPropertyAssignment(
 				'properties',
-				ts.createArrayLiteral(properties.map((item) => ts.createLiteral(item)))
+				f.createArrayLiteralExpression(properties.map((item) => f.createStringLiteral(item)))
 			),
-			ts.createPropertyAssignment('events', ts.createArrayLiteral(events.map((item) => ts.createLiteral(item))))
+			f.createPropertyAssignment('events', f.createArrayLiteralExpression(events.map((item) => f.createStringLiteral(item))))
 		]);
 
-		const existingDescriptor = ts.createBinary(propertyAccess, ts.SyntaxKind.BarBarToken, ts.createObjectLiteral());
+		const existingDescriptor = f.createBinaryExpression(propertyAccess, ts.SyntaxKind.BarBarToken, f.createObjectLiteralExpression());
 
-		return ts.createExpressionStatement(
-			ts.createAssignment(
+		return f.createExpressionStatement(
+			f.createBinaryExpression(
 				propertyAccess,
-				ts.createObjectLiteral([
-					ts.createSpreadAssignment(customElementDeclaration),
-					ts.createSpreadAssignment(existingDescriptor)
+				ts.SyntaxKind.EqualsToken,
+				f.createObjectLiteralExpression([
+					f.createSpreadAssignment(customElementDeclaration),
+					f.createSpreadAssignment(existingDescriptor)
 				])
 			)
 		);
@@ -103,20 +105,20 @@ export default function elementTransformer<T extends ts.Node>(
 		properties: string[],
 		events: string[]
 	) {
-		return ts.createCall(
-			ts.createArrowFunction(
+		return f.createCallExpression(
+			f.createArrowFunction(
 				undefined,
 				undefined,
 				[],
 				undefined,
 				undefined,
-				ts.createBlock(
+				f.createBlock(
 					[
-						ts.createVariableStatement(undefined, [
-							ts.createVariableDeclaration(uniqueIdentifier, undefined, initializer)
-						]),
+						f.createVariableStatement(undefined, f.createVariableDeclarationList([
+							f.createVariableDeclaration(uniqueIdentifier, undefined, undefined, initializer)
+						])),
 						createCustomElementExpression(uniqueIdentifier, tag, attributes, properties, events),
-						ts.createReturn(uniqueIdentifier)
+						f.createReturnStatement(uniqueIdentifier)
 					],
 					true
 				)
@@ -244,11 +246,12 @@ export default function elementTransformer<T extends ts.Node>(
 							const widgetName = variableNode.name!.getText();
 							const tag = widgetConfig.tag || parseTagName(widgetName);
 
-							const uniqueIdentifier = ts.createUniqueName('temp');
+							const uniqueIdentifier = f.createUniqueName('temp');
 							return [
-								ts.updateVariableDeclaration(
+								f.updateVariableDeclaration(
 									variableNode,
 									variableNode.name,
+									variableNode.exclamationToken,
 									variableNode.type,
 									createCallExpression(
 										uniqueIdentifier,
@@ -275,12 +278,11 @@ export default function elementTransformer<T extends ts.Node>(
 							const tag = widgetConfig.tag || parseTagName(widgetName);
 
 							if (widgetName) {
-								const uniqueIdentifier = ts.createUniqueName('temp');
+								const uniqueIdentifier = f.createUniqueName('temp');
 								const exportAssignment = node as ts.ExportAssignment;
 								return [
-									ts.updateExportAssignment(
+									f.updateExportAssignment(
 										exportAssignment,
-										exportAssignment.decorators,
 										exportAssignment.modifiers,
 										createCallExpression(
 											uniqueIdentifier,
@@ -333,6 +335,6 @@ export default function elementTransformer<T extends ts.Node>(
 			return ts.visitEachChild(node, (child) => visit(child), context);
 		};
 
-		return (node) => ts.visitNode(node, visit);
+		return (node) => ts.visitNode(node, visit) as T;
 	};
 }

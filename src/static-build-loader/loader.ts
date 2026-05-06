@@ -96,7 +96,7 @@ function getExpressionValue(node: ExpressionStatement): string | undefined {
 	}
 }
 
-function setComment<T>(
+function setComment<T extends BaseNode>(
 	node: T,
 	path: recast.Path<T>,
 	comment: string,
@@ -110,7 +110,7 @@ function setComment<T>(
 }
 
 /**
- * Checks code for usage of has pragmas or other calls to @dojo/framework/has and optimizes them out based on the flags or
+ * Checks code for usage of has pragmas or other calls to @dojo-ng/framework/has and optimizes them out based on the flags or
  * feature sets specified statically. This loader should act on JavaScript, so it should run after the compiler
  * if using TypeScript
  * @param content The JavaScript code to optimize

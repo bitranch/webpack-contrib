@@ -1,13 +1,13 @@
 import * as ts from 'typescript';
 import * as path from 'path';
-import * as minimatch from 'minimatch';
+import minimatch from 'minimatch';
 const shared = require('./shared');
 
-const dImportPath = '@dojo/framework/core/vdom';
+const dImportPath = '@dojo-ng/framework/core/vdom';
 const wPragma = 'w';
 const fakeComponentName = 'Loadable__';
-const routeImportPath = '@dojo/framework/routing/Route';
-const outletImportPath = '@dojo/framework/routing/Outlet';
+const routeImportPath = '@dojo-ng/framework/routing/Route';
+const outletImportPath = '@dojo-ng/framework/routing/Outlet';
 const routeRendererName = 'renderer';
 const routeIdName = 'id';
 const routeName = 'Route';
@@ -61,6 +61,7 @@ class Visitor {
 	private routes: string[] = [];
 	private registryItems: any = {};
 	private sync = false;
+	private f = ts.factory;
 
 	constructor(options: VisitorOptions) {
 		this.context = options.context;
@@ -100,6 +101,7 @@ class Visitor {
 	}
 
 	public end(node: ts.SourceFile) {
+		const f = this.f;
 		let statements = [...node.statements];
 
 		if (Object.keys(this.registryItems).length) {
@@ -107,21 +109,22 @@ class Visitor {
 				const modulePath = this.registryItems[label];
 				if (!this.sync) {
 					const importCall = createArrowFuncForDefaultImport(modulePath);
-					return ts.createPropertyAssignment(
+					return f.createPropertyAssignment(
 						label,
-						ts.createArrowFunction(undefined, undefined, [], undefined, undefined, importCall)
+						f.createArrowFunction(undefined, undefined, [], undefined, undefined, importCall)
 					);
 				}
-				return ts.createPropertyAssignment(label, ts.createIdentifier(label));
+				return f.createPropertyAssignment(label, f.createIdentifier(label));
 			});
 
-			const registryStmt = ts.createVariableStatement(
+			const registryStmt = f.createVariableStatement(
 				undefined,
-				ts.createVariableDeclarationList([
-					ts.createVariableDeclaration(
+				f.createVariableDeclarationList([
+					f.createVariableDeclaration(
 						'__autoRegistryItems',
 						undefined,
-						ts.createObjectLiteral(registryItems, false)
+						undefined,
+						f.createObjectLiteralExpression(registryItems, false)
 					)
 				])
 			);
@@ -141,11 +144,11 @@ class Visitor {
 		}
 
 		if (this.needsLoadable) {
-			const obj = ts.createObjectLiteral([
-				ts.createPropertyAssignment(ts.createIdentifier('type'), ts.createLiteral('registry'))
+			const obj = f.createObjectLiteralExpression([
+				f.createPropertyAssignment(f.createIdentifier('type'), f.createStringLiteral('registry'))
 			]);
-			const decl = ts.createVariableDeclaration(fakeComponentName, undefined, obj);
-			const stmt = ts.createVariableStatement(undefined, [decl]);
+			const decl = f.createVariableDeclaration(fakeComponentName, undefined, undefined, obj);
+			const stmt = f.createVariableStatement(undefined, [decl]);
 
 			let index = 0;
 			for (let i = 0; i < statements.length; i++) {
@@ -158,7 +161,7 @@ class Visitor {
 			statements.splice(index, 0, stmt);
 		}
 
-		return ts.updateSourceFileNode(node, [...statements]);
+		return f.updateSourceFile(node, [...statements]);
 	}
 
 	private setLazyImport(node: ts.ImportDeclaration) {
@@ -180,7 +183,7 @@ class Visitor {
 					const text = element.name.getText();
 					if (
 						text === routeName ||
-						(element.propertyName && element.propertyName.escapedText === routeName)
+						(element.propertyName && (element.propertyName as ts.Identifier).escapedText === routeName)
 					) {
 						this.routeName = text;
 						return true;
@@ -202,7 +205,7 @@ class Visitor {
 					const text = element.name.getText();
 					if (
 						text === outletName ||
-						(element.propertyName && element.propertyName.escapedText === outletName)
+						(element.propertyName && (element.propertyName as ts.Identifier).escapedText === outletName)
 					) {
 						this.outletName = text;
 						return true;
@@ -219,7 +222,7 @@ class Visitor {
 			if (namedBindings) {
 				namedBindings.elements.some((element: ts.ImportSpecifier) => {
 					const text = element.name.getText();
-					if (text === wPragma || (element.propertyName && element.propertyName.escapedText === wPragma)) {
+					if (text === wPragma || (element.propertyName && (element.propertyName as ts.Identifier).escapedText === wPragma)) {
 						this.wPragma = text;
 						return true;
 					}
@@ -230,6 +233,7 @@ class Visitor {
 	}
 
 	private replaceTSXElementWithLoadable(inputNode: ts.JsxSelfClosingElement | ts.JsxElement) {
+		const f = this.f;
 		let node: ts.JsxOpeningLikeElement;
 		if (ts.isJsxElement(inputNode)) {
 			node = inputNode.openingElement;
@@ -256,26 +260,26 @@ class Visitor {
 				(routeName && this.routes.indexOf(routeName) !== -1)
 			) {
 				this.registryItems[text] = this.modulesMap.get(text) as string;
-				const registryItem = ts.createPropertyAccess(
-					ts.createIdentifier('__autoRegistryItems'),
-					ts.createIdentifier(text)
+				const registryItem = f.createPropertyAccessExpression(
+					f.createIdentifier('__autoRegistryItems'),
+					f.createIdentifier(text)
 				);
-				const registryExpr = ts.createObjectLiteral([
-					ts.createPropertyAssignment(
-						ts.createIdentifier('label'),
-						ts.createLiteral(`__autoRegistryItem_${text}`)
+				const registryExpr = f.createObjectLiteralExpression([
+					f.createPropertyAssignment(
+						f.createIdentifier('label'),
+						f.createStringLiteral(`__autoRegistryItem_${text}`)
 					),
-					ts.createPropertyAssignment(ts.createIdentifier('registryItem'), registryItem)
+					f.createPropertyAssignment(f.createIdentifier('registryItem'), registryItem)
 				]);
-				const registryAttribute = ts.createJsxAttribute(
-					ts.createIdentifier('__autoRegistryItem'),
-					ts.createJsxExpression(undefined, registryExpr)
+				const registryAttribute = f.createJsxAttribute(
+					f.createIdentifier('__autoRegistryItem'),
+					f.createJsxExpression(undefined, registryExpr)
 				);
 				this.setSharedModules(`__autoRegistryItem_${text}`, {
 					path: this.registryItems[text],
 					routeName
 				});
-				const attrs = ts.updateJsxAttributes(node.attributes, [
+				const attrs = f.updateJsxAttributes(node.attributes, [
 					...node.attributes.properties,
 					registryAttribute
 				]);
@@ -283,21 +287,21 @@ class Visitor {
 				this.ctorCountMap.set(text, (this.ctorCountMap.get(text) || 0) - 1);
 				if (ts.isJsxElement(inputNode)) {
 					let openingElement;
-					openingElement = ts.updateJsxOpeningElement(
+					openingElement = f.updateJsxOpeningElement(
 						node as ts.JsxOpeningElement,
-						ts.createIdentifier(fakeComponentName),
+						f.createIdentifier(fakeComponentName),
 						(node as any).typeArguments,
 						attrs
 					);
-					const closingElement = ts.updateJsxClosingElement(
+					const closingElement = f.updateJsxClosingElement(
 						inputNode.closingElement,
-						ts.createIdentifier(fakeComponentName)
+						f.createIdentifier(fakeComponentName)
 					);
-					return ts.updateJsxElement(inputNode, openingElement, inputNode.children, closingElement);
+					return f.updateJsxElement(inputNode, openingElement, inputNode.children, closingElement);
 				} else {
-					return ts.updateJsxSelfClosingElement(
+					return f.updateJsxSelfClosingElement(
 						inputNode,
-						ts.createIdentifier(fakeComponentName),
+						f.createIdentifier(fakeComponentName),
 						(inputNode as any).typeArguments,
 						attrs
 					);
@@ -324,6 +328,7 @@ class Visitor {
 	}
 
 	private replaceWidgetClassWithString(node: ts.CallExpression) {
+		const f = this.f;
 		const text = node.arguments[0].getText();
 		const importPath = this.modulesMap.get(text) as string;
 		const targetPath = path.posix
@@ -344,19 +349,19 @@ class Visitor {
 		) {
 			this.ctorCountMap.set(text, (this.ctorCountMap.get(text) || 0) - 1);
 			this.registryItems[text] = this.modulesMap.get(text) as string;
-			const registryItem = ts.createPropertyAccess(
-				ts.createIdentifier('__autoRegistryItems'),
-				ts.createIdentifier(text)
+			const registryItem = f.createPropertyAccessExpression(
+				f.createIdentifier('__autoRegistryItems'),
+				f.createIdentifier(text)
 			);
-			const registryExpr = ts.createObjectLiteral([
-				ts.createPropertyAssignment(
-					ts.createIdentifier('label'),
-					ts.createLiteral(`__autoRegistryItem_${text}`)
+			const registryExpr = f.createObjectLiteralExpression([
+				f.createPropertyAssignment(
+					f.createIdentifier('label'),
+					f.createStringLiteral(`__autoRegistryItem_${text}`)
 				),
-				ts.createPropertyAssignment(ts.createIdentifier('registryItem'), registryItem)
+				f.createPropertyAssignment(f.createIdentifier('registryItem'), registryItem)
 			]);
 			this.setSharedModules(`__autoRegistryItem_${text}`, { path: this.registryItems[text], routeName });
-			return ts.updateCall(node, node.expression, node.typeArguments, [registryExpr, ...node.arguments.slice(1)]);
+			return f.updateCallExpression(node, node.expression, node.typeArguments, [registryExpr, ...node.arguments.slice(1)]);
 		}
 		return node;
 	}
@@ -493,7 +498,7 @@ const registryTransformer = function(
 			sync
 		});
 		let result = ts.visitNode(node, visitor.visit.bind(visitor));
-		return visitor.end(result);
+		return visitor.end(result as ts.SourceFile);
 	};
 };
 

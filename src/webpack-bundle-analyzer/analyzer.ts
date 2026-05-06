@@ -1,5 +1,5 @@
 import * as path from 'path';
-import * as _ from 'lodash';
+import _ from 'lodash';
 import * as gzipSize from 'gzip-size';
 import Folder from './tree/Folder';
 import { parseBundle } from './parseUtils';

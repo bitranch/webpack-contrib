@@ -1,6 +1,6 @@
 import { existsSync, writeFileSync, readFileSync } from 'fs-extra';
 import { encode, decode } from '@msgpack/msgpack';
-import * as minimatch from 'minimatch';
+import minimatch from 'minimatch';
 import * as zlib from 'zlib';
 
 const pageCachePath = 'cache.btr';
@@ -23,10 +23,10 @@ export interface Cache {
 }
 
 export function read(): Promise<Cache> {
-	return new Promise((resolve) => {
+	return new Promise<Cache>((resolve) => {
 		if (existsSync(pageCachePath)) {
-			const content = readFileSync(pageCachePath);
-			zlib.gunzip(content, {}, (error, result) => {
+			const content = readFileSync(pageCachePath) as Buffer;
+			zlib.gunzip(content as any, {}, (error, result) => {
 				if (!error) {
 					resolve(decode(result) as any);
 				} else {
@@ -40,9 +40,10 @@ export function read(): Promise<Cache> {
 }
 
 export function write(cache: Cache) {
-	return new Promise((resolve) => {
-		zlib.gzip(Buffer.from(encode(cache)), {}, (error, result) => {
-			writeFileSync(pageCachePath, result, 'binary');
+	return new Promise<void>((resolve) => {
+		const encoded = Buffer.from(encode(cache));
+		zlib.gzip(encoded as any, {}, (error, result) => {
+			writeFileSync(pageCachePath, result as any, 'binary');
 			resolve();
 		});
 	});

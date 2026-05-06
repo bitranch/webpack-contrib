@@ -19,7 +19,7 @@ import {
 import { LiveLogger } from '../logger/logger';
 
 import renderer, { Renderer } from './Renderer';
-import * as cssnano from 'cssnano';
+import cssnano from 'cssnano';
 const filterCss = require('filter-css');
 const webpack = require('webpack');
 const postcss = require('postcss');
@@ -444,7 +444,7 @@ export default class BuildTimeRender {
 				this._buildBridgeResult[modulePath][JSON.stringify(args)] = JSON.stringify(result);
 				return result;
 			}
-		} catch (error) {
+		} catch (error: any) {
 			this._blockErrors.push(this._createError(error, 'Block'));
 		}
 	}
@@ -857,7 +857,7 @@ ${blockCacheEntry}`
 			if (this._blockErrors.length) {
 				compilation.errors.push(...this._blockErrors);
 			}
-		} catch (error) {
+		} catch (error: any) {
 			if (this._blockErrors.length) {
 				compilation.errors.push(...this._blockErrors);
 			}
@@ -894,7 +894,7 @@ ${blockCacheEntry}`
 				.replace(this._basePath, '')
 				.replace(/\\/g, '/')
 				.replace(/^\//, '');
-			resource.request = `@dojo/webpack-contrib/build-time-render/build-bridge-loader?modulePath='${modulePath}'!@dojo/webpack-contrib/build-time-render/bridge`;
+			resource.request = `@dojo-ng/webpack-contrib/build-time-render/build-bridge-loader?modulePath='${modulePath}'!@dojo-ng/webpack-contrib/build-time-render/bridge`;
 		});
 		plugin.apply(compiler);
 
